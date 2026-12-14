@@ -1,104 +1,1209 @@
 {
+  "metadata": {
+    "model_scope": "单扇区 code-capacity：仅 X 错误、理想伴随式（Z 稳定子），无测量/电路级错误；平面表面码 [[2d^2-2d+1,1,d]]，逻辑判定为左边界奇偶性，MWPM 精确解码",
+    "code_parameters": {
+      "d=3": {
+        "n_qubits": 13,
+        "k": 1,
+        "distance": 3
+      },
+      "d=5": {
+        "n_qubits": 41,
+        "k": 1,
+        "distance": 5
+      },
+      "d=7": {
+        "n_qubits": 85,
+        "k": 1,
+        "distance": 7
+      },
+      "d=9": {
+        "n_qubits": 145,
+        "k": 1,
+        "distance": 9
+      }
+    },
+    "tie_breaking": "一级最小权重；二级等权时内部配对数最多（D<=B_u+B_v 保留配对边，团簇邻接/m=2/short_edges/neigh/Blossom 边集统一用 <=，缩放权重 (m+1)W-(#配对) 实现字典序）；三级分支定界保留确定性遍历先到的最优叶（comp 节点排序后处理、stable argsort、邻居按 (D,节点编号)、配对分支先于边界、>= 剪枝、贪心仅作上界），Blossom 节点/边插入顺序固定、三级 tie 依赖 NetworkX 版本（见 versions）；左右边界等距时固定判右边界。等权简并下逻辑判定依赖此规则，权重最优性不蕴含判定唯一性",
+    "seeds": {
+      "threshold_scan": 20261215,
+      "bootstrap": 20261216,
+      "burst_paired": 20261217,
+      "generator": "numpy PCG64 via default_rng; draw order fixed in code"
+    },
+    "versions": {
+      "python": "3.12.3",
+      "numpy": "1.26.4",
+      "scipy": "1.11.4",
+      "networkx": "3.7",
+      "matplotlib": "3.6.3"
+    },
+    "threshold_scan_design": "d=[3, 5, 7], p_grid=[0.06, 0.07, 0.08, 0.09, 0.095, 0.1, 0.105, 0.11, 0.12, 0.13], shots_per_point=12000; 有限尺寸标度加权最小二乘拟合全部扫描点，权重=二项方差倒数；参数化 bootstrap 500 次二项重采样报告 95% CI；10.31% 仅为文献参考线，不参与拟合",
+    "burst_design": "p_operating=0.035, p_burst_event_rate=0.004, shots_per_distance=120000, d=[3, 5, 7, 9]; disk 中心在 [0,d-1]^2 均匀、半径 r=1.0/1.5 晶格间距（固定物理尺度、不随 d 放大，边缘截断），坐标水平比特 (row,col)、垂直比特 (r+0.5,c+0.5)，盘内（距离<=r）每比特以 q=0.5 翻转；logical_row 为整行逻辑算符注入（恒等式对照）",
+    "common_random_numbers": "四种模式共用同一背景误差样本与同一 burst 事件指示；两种 disk 半径共用同一中心与逐比特翻转均匀数（r=1.0 掩码为 r=1.5 子集）；logical_row 行号独立均匀抽取但共用事件指示；无事件样本四模式逐样本相同，仅事件样本重新解码（精确捷径）",
+    "clean_vs_scan": "阈值扫描与阈值下 clean/Lambda 为独立随机流、不同 shots 的独立样本，不合并；工作点 p=3.5% 不在扫描网格内。Lambda 由 burst 实验的 clean 模式（与各 burst 模式配对的同一背景）计算",
+    "runtime_seconds_until_json_write": 193.3965731369999
+  },
   "threshold_scan": {
-    "d=3": {
-      "n_qubits": 13,
-      "p": [
-        0.035,
-        0.05,
-        0.065,
-        0.08,
-        0.095,
-        0.103,
-        0.112,
-        0.125,
-        0.14
+    "distances": [
+      3,
+      5,
+      7
+    ],
+    "p_grid": [
+      0.06,
+      0.07,
+      0.08,
+      0.09,
+      0.095,
+      0.1,
+      0.105,
+      0.11,
+      0.12,
+      0.13
+    ],
+    "shots_per_point": 12000,
+    "by_distance": {
+      "d=3": {
+        "n_qubits": 13,
+        "points": [
+          {
+            "p": 0.06,
+            "failures": 720,
+            "shots": 12000,
+            "p_L": 0.06,
+            "wilson95_ci": [
+              0.05589005488491082,
+              0.06439156194365256
+            ]
+          },
+          {
+            "p": 0.07,
+            "failures": 897,
+            "shots": 12000,
+            "p_L": 0.07475,
+            "wilson95_ci": [
+              0.07017951585523191,
+              0.07959266040919213
+            ]
+          },
+          {
+            "p": 0.08,
+            "failures": 1101,
+            "shots": 12000,
+            "p_L": 0.09175,
+            "wilson95_ci": [
+              0.08671490657891061,
+              0.09704638903531894
+            ]
+          },
+          {
+            "p": 0.09,
+            "failures": 1416,
+            "shots": 12000,
+            "p_L": 0.118,
+            "wilson95_ci": [
+              0.11234979074944702,
+              0.12389470386080571
+            ]
+          },
+          {
+            "p": 0.095,
+            "failures": 1536,
+            "shots": 12000,
+            "p_L": 0.128,
+            "wilson95_ci": [
+              0.12214130283288568,
+              0.1340967913948997
+            ]
+          },
+          {
+            "p": 0.1,
+            "failures": 1657,
+            "shots": 12000,
+            "p_L": 0.13808333333333334,
+            "wilson95_ci": [
+              0.13202655974326763,
+              0.14437174743219652
+            ]
+          },
+          {
+            "p": 0.105,
+            "failures": 1757,
+            "shots": 12000,
+            "p_L": 0.14641666666666667,
+            "wilson95_ci": [
+              0.14020459929582235,
+              0.15285504089425234
+            ]
+          },
+          {
+            "p": 0.11,
+            "failures": 1896,
+            "shots": 12000,
+            "p_L": 0.158,
+            "wilson95_ci": [
+              0.15158364830231477,
+              0.1646352447780686
+            ]
+          },
+          {
+            "p": 0.12,
+            "failures": 2123,
+            "shots": 12000,
+            "p_L": 0.17691666666666667,
+            "wilson95_ci": [
+              0.17019283709837774,
+              0.18384728192517152
+            ]
+          },
+          {
+            "p": 0.13,
+            "failures": 2356,
+            "shots": 12000,
+            "p_L": 0.19633333333333333,
+            "wilson95_ci": [
+              0.18932388465369687,
+              0.20353714029389497
+            ]
+          }
+        ]
+      },
+      "d=5": {
+        "n_qubits": 41,
+        "points": [
+          {
+            "p": 0.06,
+            "failures": 466,
+            "shots": 12000,
+            "p_L": 0.03883333333333333,
+            "wilson95_ci": [
+              0.03552163925289703,
+              0.04244019171855558
+            ]
+          },
+          {
+            "p": 0.07,
+            "failures": 734,
+            "shots": 12000,
+            "p_L": 0.06116666666666667,
+            "wilson95_ci": [
+              0.05701793887590203,
+              0.06559626457470683
+            ]
+          },
+          {
+            "p": 0.08,
+            "failures": 1026,
+            "shots": 12000,
+            "p_L": 0.0855,
+            "wilson95_ci": [
+              0.0806286684378925,
+              0.09063662741537916
+            ]
+          },
+          {
+            "p": 0.09,
+            "failures": 1280,
+            "shots": 12000,
+            "p_L": 0.10666666666666667,
+            "wilson95_ci": [
+              0.10126894501550299,
+              0.11231613669487944
+            ]
+          },
+          {
+            "p": 0.095,
+            "failures": 1483,
+            "shots": 12000,
+            "p_L": 0.12358333333333334,
+            "wilson95_ci": [
+              0.11781516586022778,
+              0.12959242186981404
+            ]
+          },
+          {
+            "p": 0.1,
+            "failures": 1674,
+            "shots": 12000,
+            "p_L": 0.1395,
+            "wilson95_ci": [
+              0.13341630849091973,
+              0.14581442529702826
+            ]
+          },
+          {
+            "p": 0.105,
+            "failures": 1908,
+            "shots": 12000,
+            "p_L": 0.159,
+            "wilson95_ci": [
+              0.15256660821729737,
+              0.16565164482483927
+            ]
+          },
+          {
+            "p": 0.11,
+            "failures": 1970,
+            "shots": 12000,
+            "p_L": 0.16416666666666666,
+            "wilson95_ci": [
+              0.1576466752624888,
+              0.17090160424870635
+            ]
+          },
+          {
+            "p": 0.12,
+            "failures": 2458,
+            "shots": 12000,
+            "p_L": 0.20483333333333334,
+            "wilson95_ci": [
+              0.19770750411112856,
+              0.21214808051136605
+            ]
+          },
+          {
+            "p": 0.13,
+            "failures": 2761,
+            "shots": 12000,
+            "p_L": 0.23008333333333333,
+            "wilson95_ci": [
+              0.22263995441987394,
+              0.23769946923689056
+            ]
+          }
+        ]
+      },
+      "d=7": {
+        "n_qubits": 85,
+        "points": [
+          {
+            "p": 0.06,
+            "failures": 321,
+            "shots": 12000,
+            "p_L": 0.02675,
+            "wilson95_ci": [
+              0.024011041694603635,
+              0.02979185640566369
+            ]
+          },
+          {
+            "p": 0.07,
+            "failures": 554,
+            "shots": 12000,
+            "p_L": 0.04616666666666667,
+            "wilson95_ci": [
+              0.04255514367727532,
+              0.05006866034703457
+            ]
+          },
+          {
+            "p": 0.08,
+            "failures": 817,
+            "shots": 12000,
+            "p_L": 0.06808333333333333,
+            "wilson95_ci": [
+              0.06371337610051735,
+              0.07272973375221826
+            ]
+          },
+          {
+            "p": 0.09,
+            "failures": 1247,
+            "shots": 12000,
+            "p_L": 0.10391666666666667,
+            "wilson95_ci": [
+              0.09858305414857654,
+              0.1095037876669844
+            ]
+          },
+          {
+            "p": 0.095,
+            "failures": 1441,
+            "shots": 12000,
+            "p_L": 0.12008333333333333,
+            "wilson95_ci": [
+              0.11438863789611793,
+              0.12602118996778747
+            ]
+          },
+          {
+            "p": 0.1,
+            "failures": 1652,
+            "shots": 12000,
+            "p_L": 0.13766666666666666,
+            "wilson95_ci": [
+              0.13161785155330677,
+              0.14394738897142687
+            ]
+          },
+          {
+            "p": 0.105,
+            "failures": 1934,
+            "shots": 12000,
+            "p_L": 0.16116666666666668,
+            "wilson95_ci": [
+              0.15469666731091264,
+              0.16785353231502276
+            ]
+          },
+          {
+            "p": 0.11,
+            "failures": 2185,
+            "shots": 12000,
+            "p_L": 0.18208333333333335,
+            "wilson95_ci": [
+              0.17528069176682476,
+              0.18908945372578306
+            ]
+          },
+          {
+            "p": 0.12,
+            "failures": 2675,
+            "shots": 12000,
+            "p_L": 0.22291666666666668,
+            "wilson95_ci": [
+              0.21555932494664953,
+              0.23045135231754993
+            ]
+          },
+          {
+            "p": 0.13,
+            "failures": 3077,
+            "shots": 12000,
+            "p_L": 0.2564166666666667,
+            "wilson95_ci": [
+              0.24868288235088662,
+              0.26430635363204724
+            ]
+          }
+        ]
+      }
+    },
+    "pairwise_crossings": [
+      {
+        "pair": [
+          3,
+          5
+        ],
+        "crossings_p": [
+          0.09878571428571428
+        ],
+        "method": "linear interpolation of p_L(d1)-p_L(d2) between grid points"
+      },
+      {
+        "pair": [
+          3,
+          7
+        ],
+        "crossings_p": [
+          0.10013736263736264
+        ],
+        "method": "linear interpolation of p_L(d1)-p_L(d2) between grid points"
+      },
+      {
+        "pair": [
+          5,
+          7
+        ],
+        "crossings_p": [
+          0.10229166666666667
+        ],
+        "method": "linear interpolation of p_L(d1)-p_L(d2) between grid points"
+      }
+    ],
+    "finite_size_scaling_fit": {
+      "model": "p_L = a0 + a1*x + a2*x^2, x = (p - p_th) * d^(1/nu)",
+      "sensitivity_fits_not_primary": {
+        "p>=0.08": {
+          "n_points": 24,
+          "params": {
+            "a0": 0.13059325113248832,
+            "a1": 0.9178566129394364,
+            "a2": 0.3273145178053893,
+            "p_th": 0.09714456580092487,
+            "nu": 1.3823917145512286
+          },
+          "chi2": 19.483676138510692,
+          "dof": 19
+        },
+        "0.08<=p<=0.12": {
+          "n_points": 21,
+          "params": {
+            "a0": 0.1315122564325034,
+            "a1": 0.9382359263039575,
+            "a2": 0.8839607361907117,
+            "p_th": 0.09768364636504678,
+            "nu": 1.3912666636231483
+          },
+          "chi2": 15.065424612203882,
+          "dof": 16
+        }
+      },
+      "weights": "inverse binomial variance, Var = p_L(1-p_L)/shots (observed p_L)",
+      "fit_points": "all threshold-scan points (d=3,5,7; p grid as scanned)",
+      "n_points": 30,
+      "params": {
+        "a0": 0.1280753142256741,
+        "a1": 1.0415659634584131,
+        "a2": 1.6156993066935283,
+        "p_th": 0.09688872592240126,
+        "nu": 1.6124125028980756
+      },
+      "chi2": 42.45844975225366,
+      "dof": 25,
+      "reduced_chi2": 1.6983379900901463,
+      "covariance_param_order": [
+        "a0",
+        "a1",
+        "a2",
+        "p_th",
+        "nu"
       ],
-      "p_L": [
-        0.0242,
-        0.0456,
-        0.0688,
-        0.1016,
-        0.1256,
-        0.1498,
-        0.1586,
-        0.1946,
-        0.2334
+      "covariance_unscaled": [
+        [
+          7.394686668162572e-06,
+          3.586011990549252e-05,
+          9.79019761102279e-05,
+          2.6134056152482463e-06,
+          1.5573860370559473e-05
+        ],
+        [
+          3.586011990549623e-05,
+          0.0028331730092861235,
+          0.008089356397313468,
+          1.1784448586583252e-05,
+          0.0038992218597106243
+        ],
+        [
+          9.790197611024096e-05,
+          0.00808935639731342,
+          0.03589561765408869,
+          5.065945253745072e-05,
+          0.010117663946699777
+        ],
+        [
+          2.6134056152482535e-06,
+          1.178444858658229e-05,
+          5.065945253744647e-05,
+          9.870043611500365e-07,
+          3.0872740932867867e-06
+        ],
+        [
+          1.5573860370564433e-05,
+          0.003899221859710632,
+          0.010117663946699895,
+          3.087274093288042e-06,
+          0.005784017180134533
+        ]
+      ],
+      "covariance_scaled_by_reduced_chi2": [
+        [
+          1.2558677293353623e-05,
+          6.090260396468582e-05,
+          0.00016627064533289795,
+          4.438446039891009e-06,
+          2.6449678719680556e-05
+        ],
+        [
+          6.0902603964692116e-05,
+          0.004811685354168646,
+          0.013738461284936221,
+          2.0013976726858463e-05,
+          0.006622196616136504
+        ],
+        [
+          0.00016627064533292015,
+          0.013738461284936141,
+          0.06096289113968936,
+          8.603687280152122e-05,
+          0.017183213051645635
+        ],
+        [
+          4.438446039891021e-06,
+          2.001397672685683e-05,
+          8.6036872801514e-05,
+          1.6762670029257618e-06,
+          5.2432348784500605e-06
+        ],
+        [
+          2.644967871968898e-05,
+          0.006622196616136517,
+          0.017183213051645836,
+          5.2432348784521925e-06,
+          0.009823216112356559
+        ]
+      ],
+      "standard_errors_scaled": {
+        "a0": 0.0035438224127844814,
+        "a1": 0.06936631281947056,
+        "a2": 0.2469066445839183,
+        "p_th": 0.0012947073039593783,
+        "nu": 0.09911213907668706
+      },
+      "bootstrap": {
+        "method": "parametric bootstrap: failures* ~ Binomial(shots, p_L^model), refit with binomial-variance weights, percentile 95% CI",
+        "seed": 20261216,
+        "n_resamples_requested": 500,
+        "n_resamples_succeeded": 500,
+        "ci95": {
+          "a0": [
+            0.12300070634511892,
+            0.13348854435914193
+          ],
+          "a1": [
+            0.9422731410914704,
+            1.1530906948323663
+          ],
+          "a2": [
+            1.3037613481853583,
+            2.0199374609511245
+          ],
+          "p_th": [
+            0.09501467140343832,
+            0.09890567611975651
+          ],
+          "nu": [
+            1.4804740607627633,
+            1.7779606815176645
+          ]
+        },
+        "standard_errors": {
+          "a0": 0.00275016325821462,
+          "a1": 0.052423390043267855,
+          "a2": 0.18629198965859523,
+          "p_th": 0.0009999482617726236,
+          "nu": 0.07484672767295686
+        },
+        "p_th_mean": 0.09689800831860657,
+        "nu_mean": 1.6192604786487632
+      },
+      "model_p_L_at_scan_points": [
+        0.060721992476554715,
+        0.07728327187115333,
+        0.09510696278110205,
+        0.1141930652064009,
+        0.12420952073730665,
+        0.13454157914704992,
+        0.1451892404356307,
+        0.15615250460304905,
+        0.1790258415743983,
+        0.2031615900610977,
+        0.04001168489878951,
+        0.06068617459205772,
+        0.08373956939296635,
+        0.10917186930151544,
+        0.12278010867115516,
+        0.13698307431770498,
+        0.1517807662411649,
+        0.16717318444153495,
+        0.19974219967300536,
+        0.23469012001211625,
+        0.024204249068925293,
+        0.04750739328608295,
+        0.07442156694350276,
+        0.10494677004118474,
+        0.12156350763012407,
+        0.13908300257912892,
+        0.15750525488819928,
+        0.17683026455733525,
+        0.21818855597580372,
+        0.26315787683453445
       ]
     },
-    "d=5": {
-      "n_qubits": 41,
-      "p": [
-        0.035,
-        0.05,
-        0.065,
-        0.08,
-        0.095,
-        0.103,
-        0.112,
-        0.125,
-        0.14
-      ],
-      "p_L": [
-        0.012,
-        0.0256,
-        0.0534,
-        0.085,
-        0.1246,
-        0.155,
-        0.1846,
-        0.2282,
-        0.2732
-      ]
-    },
-    "d=7": {
-      "n_qubits": 85,
-      "p": [
-        0.035,
-        0.05,
-        0.065,
-        0.08,
-        0.095,
-        0.103,
-        0.112,
-        0.125,
-        0.14
-      ],
-      "p_L": [
-        0.0032,
-        0.0156,
-        0.0336,
-        0.0758,
-        0.1238,
-        0.1448,
-        0.179,
-        0.24,
-        0.2956
-      ]
-    }
+    "literature_reference_p_th": 0.1031
   },
   "sub_threshold_suppression": {
     "p_operating": 0.035,
-    "p_burst": 0.004,
+    "p_burst_event_rate": 0.004,
+    "shots_per_distance": 120000,
     "distances": [
       3,
       5,
       7,
       9
     ],
-    "clean_p_L": [
-      0.0234375,
-      0.0105625,
-      0.0041875,
-      0.0015625
-    ],
-    "burst_p_L": [
-      0.0275625,
-      0.0145,
-      0.0066875,
-      0.0056875
-    ],
-    "lambda_3_to_5": 2.2189349112426036,
-    "lambda_5_to_7": 2.5223880597014925,
-    "lambda_7_to_9": 2.68
+    "by_distance": {
+      "d=3": {
+        "n_qubits": 13,
+        "burst_events": 481,
+        "empirical_event_rate": 0.004008333333333333,
+        "modes": {
+          "clean": {
+            "failures": 2701,
+            "shots": 120000,
+            "p_L": 0.022508333333333335,
+            "wilson95_ci": [
+              0.021684253609096746,
+              0.02336298315520057
+            ],
+            "burst_events": 481,
+            "failures_on_event_shots": 18,
+            "conditional_p_L_given_event": 0.037422037422037424
+          },
+          "disk_r1_0": {
+            "failures": 2803,
+            "shots": 120000,
+            "p_L": 0.02335833333333333,
+            "wilson95_ci": [
+              0.02251890184542878,
+              0.02422828049994397
+            ],
+            "burst_events": 481,
+            "failures_on_event_shots": 120,
+            "conditional_p_L_given_event": 0.2494802494802495,
+            "radius": 1.0,
+            "q_flip_in_disk": 0.5,
+            "mean_qubits_in_disk_per_event": 5.155925155925156,
+            "mean_flips_per_event": 2.553014553014553
+          },
+          "disk_r1_5": {
+            "failures": 2865,
+            "shots": 120000,
+            "p_L": 0.023875,
+            "wilson95_ci": [
+              0.023026382960895028,
+              0.02475409963964123
+            ],
+            "burst_events": 481,
+            "failures_on_event_shots": 182,
+            "conditional_p_L_given_event": 0.3783783783783784,
+            "radius": 1.5,
+            "q_flip_in_disk": 0.5,
+            "mean_qubits_in_disk_per_event": 9.004158004158004,
+            "mean_flips_per_event": 4.474012474012474
+          },
+          "logical_row": {
+            "failures": 3146,
+            "shots": 120000,
+            "p_L": 0.026216666666666666,
+            "wilson95_ci": [
+              0.025327701650470952,
+              0.027135964364596667
+            ],
+            "burst_events": 481,
+            "failures_on_event_shots": 463,
+            "conditional_p_L_given_event": 0.9625779625779626,
+            "flips_per_event": 3,
+            "note": "逻辑算符注入（恒等式对照）：整行水平比特为逻辑 X 算符，伴随式为零、左奇偶性翻转；不构成关联错误地板的证据"
+          }
+        },
+        "paired_differences_vs_clean": {
+          "disk_r1_0": {
+            "p_L_minus_clean": 0.00085,
+            "se_paired": 8.736665075026866e-05,
+            "ci95_normal": [
+              0.0006787645110795841,
+              0.0010212354889204158
+            ],
+            "method": "paired per-shot difference (common random numbers)"
+          },
+          "disk_r1_5": {
+            "p_L_minus_clean": 0.0013666666666666666,
+            "se_paired": 0.00011235403539400792,
+            "ci95_normal": [
+              0.0011464568037766725,
+              0.0015868765295566608
+            ],
+            "method": "paired per-shot difference (common random numbers)"
+          },
+          "logical_row": {
+            "p_L_minus_clean": 0.0037083333333333334,
+            "se_paired": 0.00018245124658566563,
+            "ci95_normal": [
+              0.0033507354610909923,
+              0.004065931205575675
+            ],
+            "method": "paired per-shot difference (common random numbers)"
+          }
+        },
+        "logical_row_identity_check": {
+          "p_L_logical_row": 0.026216666666666666,
+          "exact_count_identity_residual": 0,
+          "identity_rhs_with_theoretical_p_burst": 0.02632826666666667,
+          "approx_identity_abs_residual": 0.00011160000000000336
+        }
+      },
+      "d=5": {
+        "n_qubits": 41,
+        "burst_events": 509,
+        "empirical_event_rate": 0.004241666666666667,
+        "modes": {
+          "clean": {
+            "failures": 1144,
+            "shots": 120000,
+            "p_L": 0.009533333333333333,
+            "wilson95_ci": [
+              0.008999024653008858,
+              0.010099042800166288
+            ],
+            "burst_events": 509,
+            "failures_on_event_shots": 7,
+            "conditional_p_L_given_event": 0.0137524557956778
+          },
+          "disk_r1_0": {
+            "failures": 1174,
+            "shots": 120000,
+            "p_L": 0.009783333333333333,
+            "wilson95_ci": [
+              0.009241927953461997,
+              0.010356123494147104
+            ],
+            "burst_events": 509,
+            "failures_on_event_shots": 37,
+            "conditional_p_L_given_event": 0.07269155206286837,
+            "radius": 1.0,
+            "q_flip_in_disk": 0.5,
+            "mean_qubits_in_disk_per_event": 5.5795677799607075,
+            "mean_flips_per_event": 2.787819253438114
+          },
+          "disk_r1_5": {
+            "failures": 1197,
+            "shots": 120000,
+            "p_L": 0.009975,
+            "wilson95_ci": [
+              0.009428216723757609,
+              0.010553155786250854
+            ],
+            "burst_events": 509,
+            "failures_on_event_shots": 60,
+            "conditional_p_L_given_event": 0.11787819253438114,
+            "radius": 1.5,
+            "q_flip_in_disk": 0.5,
+            "mean_qubits_in_disk_per_event": 11.37328094302554,
+            "mean_flips_per_event": 5.6463654223968565
+          },
+          "logical_row": {
+            "failures": 1639,
+            "shots": 120000,
+            "p_L": 0.013658333333333333,
+            "wilson95_ci": [
+              0.0130170231477278,
+              0.014330780213607576
+            ],
+            "burst_events": 509,
+            "failures_on_event_shots": 502,
+            "conditional_p_L_given_event": 0.9862475442043221,
+            "flips_per_event": 5,
+            "note": "逻辑算符注入（恒等式对照）：整行水平比特为逻辑 X 算符，伴随式为零、左奇偶性翻转；不构成关联错误地板的证据"
+          }
+        },
+        "paired_differences_vs_clean": {
+          "disk_r1_0": {
+            "p_L_minus_clean": 0.00025,
+            "se_paired": 4.999499970830381e-05,
+            "ci95_normal": [
+              0.00015201160116463404,
+              0.00034798839883536597
+            ],
+            "method": "paired per-shot difference (common random numbers)"
+          },
+          "disk_r1_5": {
+            "p_L_minus_clean": 0.00044166666666666665,
+            "se_paired": 6.507319586497125e-05,
+            "ci95_normal": [
+              0.00031412554641240225,
+              0.000569207786920931
+            ],
+            "method": "paired per-shot difference (common random numbers)"
+          },
+          "logical_row": {
+            "p_L_minus_clean": 0.004125,
+            "se_paired": 0.0001876318702358734,
+            "ci95_normal": [
+              0.0037572482919857953,
+              0.004492751708014205
+            ],
+            "method": "paired per-shot difference (common random numbers)"
+          }
+        },
+        "logical_row_identity_check": {
+          "p_L_logical_row": 0.013658333333333333,
+          "exact_count_identity_residual": 0,
+          "identity_rhs_with_theoretical_p_burst": 0.013457066666666666,
+          "approx_identity_abs_residual": 0.0002012666666666666
+        }
+      },
+      "d=7": {
+        "n_qubits": 85,
+        "burst_events": 480,
+        "empirical_event_rate": 0.004,
+        "modes": {
+          "clean": {
+            "failures": 389,
+            "shots": 120000,
+            "p_L": 0.0032416666666666666,
+            "wilson95_ci": [
+              0.0029355655112309822,
+              0.0035795714153563467
+            ],
+            "burst_events": 480,
+            "failures_on_event_shots": 2,
+            "conditional_p_L_given_event": 0.004166666666666667
+          },
+          "disk_r1_0": {
+            "failures": 396,
+            "shots": 120000,
+            "p_L": 0.0033,
+            "wilson95_ci": [
+              0.0029910292743836123,
+              0.003640770584238306
+            ],
+            "burst_events": 480,
+            "failures_on_event_shots": 9,
+            "conditional_p_L_given_event": 0.01875,
+            "radius": 1.0,
+            "q_flip_in_disk": 0.5,
+            "mean_qubits_in_disk_per_event": 5.972916666666666,
+            "mean_flips_per_event": 2.9375
+          },
+          "disk_r1_5": {
+            "failures": 410,
+            "shots": 120000,
+            "p_L": 0.003416666666666667,
+            "wilson95_ci": [
+              0.0031020324217716513,
+              0.0037630933009194447
+            ],
+            "burst_events": 480,
+            "failures_on_event_shots": 23,
+            "conditional_p_L_given_event": 0.04791666666666667,
+            "radius": 1.5,
+            "q_flip_in_disk": 0.5,
+            "mean_qubits_in_disk_per_event": 12.483333333333333,
+            "mean_flips_per_event": 6.179166666666666
+          },
+          "logical_row": {
+            "failures": 865,
+            "shots": 120000,
+            "p_L": 0.007208333333333333,
+            "wilson95_ci": [
+              0.006745221469859687,
+              0.007702994835079698
+            ],
+            "burst_events": 480,
+            "failures_on_event_shots": 478,
+            "conditional_p_L_given_event": 0.9958333333333333,
+            "flips_per_event": 7,
+            "note": "逻辑算符注入（恒等式对照）：整行水平比特为逻辑 X 算符，伴随式为零、左奇偶性翻转；不构成关联错误地板的证据"
+          }
+        },
+        "paired_differences_vs_clean": {
+          "disk_r1_0": {
+            "p_L_minus_clean": 5.833333333333333e-05,
+            "se_paired": 2.204737638253149e-05,
+            "ci95_normal": [
+              1.5121269669972631e-05,
+              0.00010154539699669404
+            ],
+            "method": "paired per-shot difference (common random numbers)"
+          },
+          "disk_r1_5": {
+            "p_L_minus_clean": 0.000175,
+            "se_paired": 3.996223619942006e-05,
+            "ci95_normal": [
+              9.667545630745388e-05,
+              0.00025332454369254615
+            ],
+            "method": "paired per-shot difference (common random numbers)"
+          },
+          "logical_row": {
+            "p_L_minus_clean": 0.003966666666666667,
+            "se_paired": 0.00018221550332059216,
+            "ci95_normal": [
+              0.0036095308427334678,
+              0.004323802490599866
+            ],
+            "method": "paired per-shot difference (common random numbers)"
+          }
+        },
+        "logical_row_identity_check": {
+          "p_L_logical_row": 0.007208333333333333,
+          "exact_count_identity_residual": 0,
+          "identity_rhs_with_theoretical_p_burst": 0.007215733333333333,
+          "approx_identity_abs_residual": 7.400000000000288e-06
+        }
+      },
+      "d=9": {
+        "n_qubits": 145,
+        "burst_events": 485,
+        "empirical_event_rate": 0.0040416666666666665,
+        "modes": {
+          "clean": {
+            "failures": 165,
+            "shots": 120000,
+            "p_L": 0.001375,
+            "wilson95_ci": [
+              0.001180700863296518,
+              0.0016012222381839604
+            ],
+            "burst_events": 485,
+            "failures_on_event_shots": 0,
+            "conditional_p_L_given_event": 0.0
+          },
+          "disk_r1_0": {
+            "failures": 169,
+            "shots": 120000,
+            "p_L": 0.0014083333333333333,
+            "wilson95_ci": [
+              0.0012115179010184238,
+              0.0016370697330532486
+            ],
+            "burst_events": 485,
+            "failures_on_event_shots": 4,
+            "conditional_p_L_given_event": 0.008247422680412371,
+            "radius": 1.0,
+            "q_flip_in_disk": 0.5,
+            "mean_qubits_in_disk_per_event": 6.002061855670103,
+            "mean_flips_per_event": 2.8762886597938144
+          },
+          "disk_r1_5": {
+            "failures": 172,
+            "shots": 120000,
+            "p_L": 0.0014333333333333333,
+            "wilson95_ci": [
+              0.0012346501294535298,
+              0.001663935904061538
+            ],
+            "burst_events": 485,
+            "failures_on_event_shots": 7,
+            "conditional_p_L_given_event": 0.01443298969072165,
+            "radius": 1.5,
+            "q_flip_in_disk": 0.5,
+            "mean_qubits_in_disk_per_event": 12.748453608247422,
+            "mean_flips_per_event": 6.294845360824742
+          },
+          "logical_row": {
+            "failures": 650,
+            "shots": 120000,
+            "p_L": 0.005416666666666667,
+            "wilson95_ci": [
+              0.005016920838761128,
+              0.005848076839401594
+            ],
+            "burst_events": 485,
+            "failures_on_event_shots": 485,
+            "conditional_p_L_given_event": 1.0,
+            "flips_per_event": 9,
+            "note": "逻辑算符注入（恒等式对照）：整行水平比特为逻辑 X 算符，伴随式为零、左奇偶性翻转；不构成关联错误地板的证据"
+          }
+        },
+        "paired_differences_vs_clean": {
+          "disk_r1_0": {
+            "p_L_minus_clean": 3.3333333333333335e-05,
+            "se_paired": 1.6666458330295082e-05,
+            "ci95_normal": [
+              6.676752561174119e-07,
+              6.599899141054925e-05
+            ],
+            "method": "paired per-shot difference (common random numbers)"
+          },
+          "disk_r1_5": {
+            "p_L_minus_clean": 5.833333333333333e-05,
+            "se_paired": 2.2047376382531493e-05,
+            "ci95_normal": [
+              1.5121269669972625e-05,
+              0.00010154539699669404
+            ],
+            "method": "paired per-shot difference (common random numbers)"
+          },
+          "logical_row": {
+            "p_L_minus_clean": 0.0040416666666666665,
+            "se_paired": 0.00018315214854349324,
+            "ci95_normal": [
+              0.0036826950518302898,
+              0.004400638281503043
+            ],
+            "method": "paired per-shot difference (common random numbers)"
+          }
+        },
+        "logical_row_identity_check": {
+          "p_L_logical_row": 0.005416666666666667,
+          "exact_count_identity_residual": 0,
+          "identity_rhs_with_theoretical_p_burst": 0.005364000000000001,
+          "approx_identity_abs_residual": 5.266666666666614e-05
+        }
+      }
+    },
+    "modes_p_L": {
+      "clean": [
+        0.022508333333333335,
+        0.009533333333333333,
+        0.0032416666666666666,
+        0.001375
+      ],
+      "disk_r1_0": [
+        0.02335833333333333,
+        0.009783333333333333,
+        0.0033,
+        0.0014083333333333333
+      ],
+      "disk_r1_5": [
+        0.023875,
+        0.009975,
+        0.003416666666666667,
+        0.0014333333333333333
+      ],
+      "logical_row": [
+        0.026216666666666666,
+        0.013658333333333333,
+        0.007208333333333333,
+        0.005416666666666667
+      ]
+    },
+    "lambda_by_mode": {
+      "clean": {
+        "lambda_3_to_5": {
+          "value": 2.3610139860139863,
+          "se_log": 0.03503844252253206,
+          "ci95": [
+            2.204315646737216,
+            2.5288515510039353
+          ],
+          "method": "log-ratio delta method, independent samples across d"
+        },
+        "lambda_5_to_7": {
+          "value": 2.940874035989717,
+          "se_log": 0.058550433771773255,
+          "ci95": [
+            2.6220333035652565,
+            3.2984859817754786
+          ],
+          "method": "log-ratio delta method, independent samples across d"
+        },
+        "lambda_7_to_9": {
+          "value": 2.3575757575757574,
+          "se_log": 0.09281504986446429,
+          "ci95": [
+            1.9654470282883478,
+            2.8279385670085206
+          ],
+          "method": "log-ratio delta method, independent samples across d"
+        }
+      },
+      "disk_r1_0": {
+        "lambda_3_to_5": {
+          "value": 2.387563884156729,
+          "se_log": 0.03452365425834879,
+          "ci95": [
+            2.2313536780420655,
+            2.554709886211997
+          ],
+          "method": "log-ratio delta method, independent samples across d"
+        },
+        "lambda_5_to_7": {
+          "value": 2.9646464646464645,
+          "se_log": 0.05796873825584161,
+          "ci95": [
+            2.6462436660916233,
+            3.321360301382188
+          ],
+          "method": "log-ratio delta method, independent samples across d"
+        },
+        "lambda_7_to_9": {
+          "value": 2.3431952662721893,
+          "se_log": 0.0917918603248647,
+          "ci95": [
+            1.9573798271613938,
+            2.8050580575579205
+          ],
+          "method": "log-ratio delta method, independent samples across d"
+        }
+      },
+      "disk_r1_5": {
+        "lambda_3_to_5": {
+          "value": 2.393483709273183,
+          "se_log": 0.034173020952249104,
+          "ci95": [
+            2.2384239697044537,
+            2.5592847217913337
+          ],
+          "method": "log-ratio delta method, independent samples across d"
+        },
+        "lambda_5_to_7": {
+          "value": 2.919512195121951,
+          "se_log": 0.05707696217941791,
+          "ci95": [
+            2.6105156154639086,
+            3.265083498054883
+          ],
+          "method": "log-ratio delta method, independent samples across d"
+        },
+        "lambda_7_to_9": {
+          "value": 2.3837209302325584,
+          "se_log": 0.09075412504095517,
+          "ci95": [
+            1.9952869335809695,
+            2.847773609698823
+          ],
+          "method": "log-ratio delta method, independent samples across d"
+        }
+      },
+      "logical_row": {
+        "lambda_3_to_5": {
+          "value": 1.919463087248322,
+          "se_log": 0.030188166795411316,
+          "ci95": [
+            1.809187383722662,
+            2.036460444317164
+          ],
+          "method": "log-ratio delta method, independent samples across d"
+        },
+        "lambda_5_to_7": {
+          "value": 1.8947976878612718,
+          "se_log": 0.041827393229818106,
+          "ci95": [
+            1.7456585683371577,
+            2.056678403809717
+          ],
+          "method": "log-ratio delta method, independent samples across d"
+        },
+        "lambda_7_to_9": {
+          "value": 1.3307692307692307,
+          "se_log": 0.05174808436992351,
+          "ci95": [
+            1.2024158753337786,
+            1.4728238223489298
+          ],
+          "method": "log-ratio delta method, independent samples across d"
+        }
+      }
+    },
+    "lambda_clean": {
+      "lambda_3_to_5": {
+        "value": 2.3610139860139863,
+        "se_log": 0.03503844252253206,
+        "ci95": [
+          2.204315646737216,
+          2.5288515510039353
+        ],
+        "method": "log-ratio delta method, independent samples across d"
+      },
+      "lambda_5_to_7": {
+        "value": 2.940874035989717,
+        "se_log": 0.058550433771773255,
+        "ci95": [
+          2.6220333035652565,
+          3.2984859817754786
+        ],
+        "method": "log-ratio delta method, independent samples across d"
+      },
+      "lambda_7_to_9": {
+        "value": 2.3575757575757574,
+        "se_log": 0.09281504986446429,
+        "ci95": [
+          1.9654470282883478,
+          2.8279385670085206
+        ],
+        "method": "log-ratio delta method, independent samples across d"
+      }
+    }
+  },
+  "self_checks": {
+    "css_algebra_all_distances": true,
+    "logical_row_event_failures_exactly_negate_clean": true,
+    "disk_r1_0_mask_subset_of_disk_r1_5": true,
+    "logical_row_exact_count_identity_residual": 0,
+    "logical_row_approx_identity_max_abs_residual_theoretical_p_burst": 0.0002012666666666666,
+    "bootstrap_succeeded": 500
   }
 }

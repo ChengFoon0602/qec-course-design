@@ -255,6 +255,10 @@ def run_phase2() -> None:
                 "c2_mc_fit": c2_fit,
                 "low_p_slope_mc": float(slope),
                 "breakeven_p": p_break,
+                "mc_curve": {"p": p_grid.tolist(), "p_mc": mc["p_mc"].tolist(),
+                             "ci_lo": mc["ci_lo"].tolist(), "ci_hi": mc["ci_hi"].tolist(),
+                             "note": "p<1.5e-2 分层条件 MC（共享 cond_fail 估计，各点误差相关）；p>=1.5e-2 直接 MC，Wilson CI"},
+                "decoder": "LUT (code-specific; c2 is a property of code+decoder, not code alone)",
                 "max_rel_err_mc_vs_exact": float(
                     np.max(np.abs(mc["p_mc"] - exact_logical_error_rate(p_grid, counts, "depolarizing"))
                            / exact_logical_error_rate(p_grid, counts, "depolarizing"))
@@ -295,7 +299,7 @@ def run_phase2() -> None:
             col = colors[code.short_name]
             ax.plot(
                 p_dense, exact_logical_error_rate(p_dense, counts, ch), color=col, lw=1.7,
-                label=f"{code.short_name} ($c_2={int(c2_ch)}$, $p_{{\\mathrm{{th}}}}={p_break_ch:.3f}$)"
+                label=f"{code.short_name} ($c_2={int(c2_ch)}$, $p_{{\\mathrm{{break}}}}={p_break_ch:.3f}$)"
             )
             ax.plot(p_grid[::2], mc_ch["p_mc"], markers[code.short_name], color=col, ms=4.5)
             summary[code.short_name][ch] = {
